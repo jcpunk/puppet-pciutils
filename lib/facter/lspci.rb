@@ -67,12 +67,13 @@ Facter.add(:lspci) do
   # Also sorts and dedupes any arrays found
   # Returns new hash with keys sorted at all levels
   def sort_hash_deep(value)
-    if value.is_a?(Hash)
-      value.sort.to_h do |key, val|
-        [key, sort_hash_deep(val)]
-      end
-    elsif value.is_a?(Array)
+    case value
+    when Array
       value.uniq.sort
+    when Hash
+      value.keys.sort.each_with_object({}) do |key, sorted|
+        sorted[key] = sort_hash_deep(value[key])
+      end
     else
       value
     end
@@ -181,8 +182,10 @@ Facter.add(:lspci) do
     installed_devices_by_class_id = {}
     installed_vendors_by_class_id = {}
 
-    # Union of slots from both outputs (gracefully handles missing data)
-    all_slots = (by_slot_vmm.keys | by_slot_vmmn.keys)
+    # Union of slots from both outputs (gracefully handles missing data).
+    # Sorting the slot list lets downstream slot lists/keys be assembled in
+    # order, avoiding per-device re-sorting.
+    all_slots = (by_slot_vmm.keys | by_slot_vmmn.keys).sort
 
     all_slots.each do |slot|
       vmm = by_slot_vmm[slot] || {}
@@ -267,17 +270,21 @@ Facter.add(:lspci) do
       installed_vendors_by_class_id[class_hex] ||= []
       installed_vendors_by_class_id[class_hex] << vendor_hex
 
+      # Populate by_id. Slots are visited in sorted order, so each slot list is
+      # already ascending and unique; the final sort_hash_deep pass only
+      # reorders the (few) vendor/device keys.
       by_id[vendor_hex] ||= {}
       by_id[vendor_hex][device_hex] ||= []
       by_id[vendor_hex][device_hex] << slot
-      by_id[vendor_hex][device_hex] = by_id[vendor_hex][device_hex].sort.uniq
     end
 
     # Return {} if no devices found (graceful degradation)
     return {} if by_name.empty?
 
     {
+      # Only the vendor/device keys need ordering; slot lists are pre-sorted.
       'by_id'   => sort_hash_deep(by_id),
+      # Only the class/vendor keys need ordering; slot lists are pre-sorted.
       'by_name' => sort_hash_deep(by_name),
       'installed_classes_by_id' => installed_classes_by_id.sort.uniq,
       'installed_devices_by_id' => installed_devices_by_id.sort.uniq,
