@@ -18,7 +18,7 @@
 #   }
 class pciutils (
   Array[String[1]] $package_names = ['pciutils'],
-  Stdlib::Ensure::Package $package_ensure = 'present',
+  Stdlib::Ensure::Package $package_ensure = 'installed',
 ) {
   package { $package_names:
     ensure => $package_ensure,

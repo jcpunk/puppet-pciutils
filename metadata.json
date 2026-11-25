@@ -1,6 +1,6 @@
 {
   "name": "jcpunk-pciutils",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "author": "Pat Riehecky",
   "summary": "Manage pciutils",
   "license": "Apache-2.0",
