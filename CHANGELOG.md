@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## Release 2.1.0
+
+**Features**
+
+- add `installed_svendors_by_class_id` key to fact
+
 ## Release 2.0.3
 
 **Bugfixes**

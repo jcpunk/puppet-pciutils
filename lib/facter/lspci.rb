@@ -22,6 +22,9 @@
 #     each leaf being a sorted, deduplicated array of device IDs.
 #   * `installed_vendors_by_class_id` - hierarchical tree keyed by class ID,
 #     each leaf being a sorted, deduplicated array of vendor IDs.
+#   * `installed_svendors_by_class_id` - hierarchical tree keyed by class ID,
+#     each leaf being a sorted, deduplicated array of subsystem vendor IDs.
+#     Devices without a subsystem vendor are omitted.
 #
 # @return [Hash] Structured PCI information with the following keys:
 #   * `by_name`                 - `Hash[String => Hash[String => Hash[String => Hash]]]`
@@ -31,6 +34,7 @@
 #   * `installed_devices_by_class_id` - `Hash[String => Array[String]]`
 #   * `installed_vendors_by_id` - `Array[String]`
 #   * `installed_vendors_by_class_id` - `Hash[String => Array[String]]`
+#   * `installed_svendors_by_class_id` - `Hash[String => Array[String]]`
 #
 # @example Sample output (truncated)
 #   {
@@ -181,6 +185,7 @@ Facter.add(:lspci) do
     installed_vendors_by_id = []
     installed_devices_by_class_id = {}
     installed_vendors_by_class_id = {}
+    installed_svendors_by_class_id = {}
 
     # Union of slots from both outputs (gracefully handles missing data).
     # Sorting the slot list lets downstream slot lists/keys be assembled in
@@ -270,6 +275,11 @@ Facter.add(:lspci) do
       installed_vendors_by_class_id[class_hex] ||= []
       installed_vendors_by_class_id[class_hex] << vendor_hex
 
+      if svendor_hex
+        installed_svendors_by_class_id[class_hex] ||= []
+        installed_svendors_by_class_id[class_hex] << svendor_hex
+      end
+
       # Populate by_id. Slots are visited in sorted order, so each slot list is
       # already ascending and unique; the final sort_hash_deep pass only
       # reorders the (few) vendor/device keys.
@@ -291,6 +301,7 @@ Facter.add(:lspci) do
       'installed_devices_by_class_id' => dedupe_and_sort_arrays(installed_devices_by_class_id),
       'installed_vendors_by_id' => installed_vendors_by_id.sort.uniq,
       'installed_vendors_by_class_id' => dedupe_and_sort_arrays(installed_vendors_by_class_id),
+      'installed_svendors_by_class_id' => dedupe_and_sort_arrays(installed_svendors_by_class_id),
     }
   end
 end

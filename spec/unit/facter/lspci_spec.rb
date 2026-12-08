@@ -143,6 +143,10 @@ describe :lspci, type: :fact do
         '0x0200' => ['0x1af4'],
       )
     end
+
+    it 'populates installed_svendors_by_class_id from vmmn data' do
+      expect(fact.value['installed_svendors_by_class_id']).to eq('0x0600' => ['0x1af4'])
+    end
   end
 
   context 'when vmmn contains uppercase hex IDs' do
@@ -184,6 +188,10 @@ describe :lspci, type: :fact do
     it 'uses lowercase entries in installed_vendors_by_id' do
       expect(fact.value['installed_vendors_by_id']).to eq(['0x8086'])
     end
+
+    it 'uses lowercase entries in installed_svendors_by_class_id' do
+      expect(fact.value['installed_svendors_by_class_id']).to eq('0x0c05' => ['0x1af4'])
+    end
   end
 
   context 'with lspci on libvirt' do
@@ -205,6 +213,7 @@ describe :lspci, type: :fact do
         'installed_devices_by_class_id',
         'installed_vendors_by_id',
         'installed_vendors_by_class_id',
+        'installed_svendors_by_class_id',
       )
     end
 
