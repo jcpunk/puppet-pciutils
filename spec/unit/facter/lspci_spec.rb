@@ -147,6 +147,10 @@ describe :lspci, type: :fact do
     it 'populates installed_svendors_by_class_id from vmmn data' do
       expect(fact.value['installed_svendors_by_class_id']).to eq('0x0600' => ['0x1af4'])
     end
+
+    it 'populates installed_vendor_svendors_by_class_id from vmmn data' do
+      expect(fact.value['installed_vendor_svendors_by_class_id']).to eq('0x0600' => ['0x8086.0x1af4'])
+    end
   end
 
   context 'when vmmn contains uppercase hex IDs' do
@@ -192,6 +196,10 @@ describe :lspci, type: :fact do
     it 'uses lowercase entries in installed_svendors_by_class_id' do
       expect(fact.value['installed_svendors_by_class_id']).to eq('0x0c05' => ['0x1af4'])
     end
+
+    it 'uses lowercase entries in installed_vendor_svendors_by_class_id' do
+      expect(fact.value['installed_vendor_svendors_by_class_id']).to eq('0x0c05' => ['0x8086.0x1af4'])
+    end
   end
 
   context 'with lspci on libvirt' do
@@ -214,7 +222,13 @@ describe :lspci, type: :fact do
         'installed_vendors_by_id',
         'installed_vendors_by_class_id',
         'installed_svendors_by_class_id',
+        'installed_vendor_svendors_by_class_id',
+        'installed_drivers_by_class_id',
       )
+    end
+
+    it 'returns top-level keys in sorted order' do
+      expect(fact.value.keys).to eq(fact.value.keys.sort)
     end
 
     it 'populates by_id correctly' do
@@ -865,6 +879,31 @@ describe :lspci, type: :fact do
     it 'does not create invalid 0x identifiers' do
       result = fact.value
       expect(result).to be_nil
+    end
+  end
+
+  context 'with a Dell PERC and a Dell VROC controller' do
+    before :each do
+      allow(Facter::Core::Execution).to receive(:which).with('lspci').and_return(true)
+      allow(Facter::Core::Execution).to receive(:execute).and_call_original
+      allow(Facter::Core::Execution).to receive(:execute).with('lspci -vmm -k -b -D',
+                                                               anything).and_return(File.read('spec/examples/dell_perc.lspci.vmm'))
+      allow(Facter::Core::Execution).to receive(:execute).with('lspci -vmmn -k -b -D',
+                                                               anything).and_return(File.read('spec/examples/dell_perc.lspci.vmmn'))
+    end
+
+    it 'keys installed_vendor_svendors_by_class_id by vendor.svendor pair' do
+      expect(fact.value['installed_vendor_svendors_by_class_id']).to eq(
+        '0x0104' => ['0x1000.0x1028', '0x8086.0x1028'],
+      )
+    end
+
+    it 'keeps the released installed_svendors_by_class_id unchanged' do
+      expect(fact.value['installed_svendors_by_class_id']).to eq('0x0104' => ['0x1028'])
+    end
+
+    it 'populates installed_drivers_by_class_id from the Driver field' do
+      expect(fact.value['installed_drivers_by_class_id']).to eq('0x0104' => ['ahci', 'megaraid_sas'])
     end
   end
 end

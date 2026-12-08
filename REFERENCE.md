@@ -52,5 +52,5 @@ Data type: `Stdlib::Ensure::Package`
 
 Package ensure parameter
 
-Default value: `'present'`
+Default value: `'installed'`
 

@@ -1,0 +1,21 @@
+Slot:	0000:00:17.0
+Class:	RAID bus controller
+Vendor:	Broadcom / LSI
+Device:	PERC H730 Mini
+SVendor:	Dell
+SDevice:	PERC H730 Mini
+ProgIf:	00
+Rev:	05
+Driver:	megaraid_sas
+Module:	megaraid_sas
+
+Slot:	0000:00:1f.2
+Class:	RAID bus controller
+Vendor:	Intel Corporation
+Device:	Volume Management Device NVMe RAID Controller
+SVendor:	Dell
+SDevice:	Dell VROC
+ProgIf:	01
+Driver:	ahci
+Module:	ahci
+

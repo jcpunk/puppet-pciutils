@@ -1,0 +1,21 @@
+Slot:	0000:00:17.0
+Class:	0104
+Vendor:	1000
+Device:	10e6
+SVendor:	1028
+SDevice:	1f49
+ProgIf:	00
+Rev:	05
+Driver:	megaraid_sas
+Module:	megaraid_sas
+
+Slot:	0000:00:1f.2
+Class:	0104
+Vendor:	8086
+Device:	a77f
+SVendor:	1028
+SDevice:	0a00
+ProgIf:	01
+Driver:	ahci
+Module:	ahci
+

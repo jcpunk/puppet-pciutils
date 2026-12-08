@@ -25,6 +25,12 @@
 #   * `installed_svendors_by_class_id` - hierarchical tree keyed by class ID,
 #     each leaf being a sorted, deduplicated array of subsystem vendor IDs.
 #     Devices without a subsystem vendor are omitted.
+#   * `installed_vendor_svendors_by_class_id` - hierarchical tree keyed by class ID,
+#     each leaf being a sorted, deduplicated array of `<vendor_hex>.<svendor_hex>`
+#     pairs. Devices without a subsystem vendor are omitted.
+#   * `installed_drivers_by_class_id` - hierarchical tree keyed by class ID,
+#     each leaf being a sorted, deduplicated array of kernel driver names.
+#     Devices with no bound driver are omitted.
 #
 # @return [Hash] Structured PCI information with the following keys:
 #   * `by_name`                 - `Hash[String => Hash[String => Hash[String => Hash]]]`
@@ -35,6 +41,8 @@
 #   * `installed_vendors_by_id` - `Array[String]`
 #   * `installed_vendors_by_class_id` - `Hash[String => Array[String]]`
 #   * `installed_svendors_by_class_id` - `Hash[String => Array[String]]`
+#   * `installed_vendor_svendors_by_class_id` - `Hash[String => Array[String]]`
+#   * `installed_drivers_by_class_id` - `Hash[String => Array[String]]`
 #
 # @example Sample output (truncated)
 #   {
@@ -186,6 +194,8 @@ Facter.add(:lspci) do
     installed_devices_by_class_id = {}
     installed_vendors_by_class_id = {}
     installed_svendors_by_class_id = {}
+    installed_vendor_svendors_by_class_id = {}
+    installed_drivers_by_class_id = {}
 
     # Union of slots from both outputs (gracefully handles missing data).
     # Sorting the slot list lets downstream slot lists/keys be assembled in
@@ -278,6 +288,14 @@ Facter.add(:lspci) do
       if svendor_hex
         installed_svendors_by_class_id[class_hex] ||= []
         installed_svendors_by_class_id[class_hex] << svendor_hex
+
+        installed_vendor_svendors_by_class_id[class_hex] ||= []
+        installed_vendor_svendors_by_class_id[class_hex] << "#{vendor_hex}.#{svendor_hex}"
+      end
+
+      if driver
+        installed_drivers_by_class_id[class_hex] ||= []
+        installed_drivers_by_class_id[class_hex] << driver
       end
 
       # Populate by_id. Slots are visited in sorted order, so each slot list is
@@ -297,11 +315,13 @@ Facter.add(:lspci) do
       # Only the class/vendor keys need ordering; slot lists are pre-sorted.
       'by_name' => sort_hash_deep(by_name),
       'installed_classes_by_id' => installed_classes_by_id.sort.uniq,
-      'installed_devices_by_id' => installed_devices_by_id.sort.uniq,
       'installed_devices_by_class_id' => dedupe_and_sort_arrays(installed_devices_by_class_id),
-      'installed_vendors_by_id' => installed_vendors_by_id.sort.uniq,
-      'installed_vendors_by_class_id' => dedupe_and_sort_arrays(installed_vendors_by_class_id),
+      'installed_devices_by_id' => installed_devices_by_id.sort.uniq,
+      'installed_drivers_by_class_id' => dedupe_and_sort_arrays(installed_drivers_by_class_id),
       'installed_svendors_by_class_id' => dedupe_and_sort_arrays(installed_svendors_by_class_id),
+      'installed_vendor_svendors_by_class_id' => dedupe_and_sort_arrays(installed_vendor_svendors_by_class_id),
+      'installed_vendors_by_class_id' => dedupe_and_sort_arrays(installed_vendors_by_class_id),
+      'installed_vendors_by_id' => installed_vendors_by_id.sort.uniq,
     }
   end
 end
